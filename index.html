@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema RDC</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --s1: #f7f9f8;
+  --s2: #eef3f1;
+  --s3: #e4edea;
+  --border: #d8e5e1;
+  --border2: #c4d8d2;
+  --text: #111c18;
+  --muted: #7a9990;
+  --muted2: #4a6b62;
+  --accent: #49b19b;
+  --dark-green: #2d7a66;
+  --light-green: #e8f6f2;
+  --red: #e05555;
+  --red-light: #fdf0f0;
+  --purple: #7c3aed;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Roboto', sans-serif; min-height: 100vh; }
+
+/* ── TOPBAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 13px 36px; display: flex; align-items: center; justify-content: space-between;
+}
+.logo { font-weight: 900; font-size: 1.05rem; letter-spacing: -0.01em; }
+.logo span { color: var(--accent); }
+.topbar-actions { display: flex; gap: 10px; align-items: center; }
+.pill-btn {
+  padding: 7px 16px; border-radius: 8px; border: 1px solid var(--border2);
+  background: transparent; color: var(--muted2); font-family: 'Roboto', sans-serif;
+  font-weight: 500; font-size: 0.8rem; cursor: pointer; transition: all .15s;
+}
+.pill-btn:hover { background: var(--s2); }
+.pill-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill-btn.primary:hover { background: var(--dark-green); }
+.pill-btn.danger { border-color: #f5c0c0; color: var(--red); }
+.pill-btn.danger:hover { background: var(--red-light); }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── SETUP PAGE ── */
+.setup-wrap {
+  max-width: 780px; margin: 60px auto; padding: 0 24px;
+}
+.setup-hero { text-align: center; margin-bottom: 48px; }
+.setup-hero h1 { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.03em; }
+.setup-hero h1 span { color: var(--accent); }
+.setup-hero p { color: var(--muted2); font-size: 0.92rem; margin-top: 8px; line-height: 1.6; }
+
+.setup-card {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px 32px; margin-bottom: 20px;
+}
+.setup-card h2 {
+  font-size: 0.7rem; font-weight: 700; color: var(--muted);
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.setup-card h2 .step-n {
+  background: var(--accent); color: #fff; border-radius: 50%;
+  width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 900; flex-shrink: 0;
+}
+
+.fields-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.field { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 130px; }
+.field label { font-family: 'Roboto Mono', monospace; font-size: 0.67rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.field input, .field select {
+  background: #fff; border: 1px solid var(--border2); border-radius: 9px;
+  color: var(--text); font-family: 'Roboto Mono', monospace; font-size: 0.93rem;
+  font-weight: 500; padding: 9px 12px; outline: none; transition: border .18s;
+  appearance: none;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+
+.risk-note {
+  margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+  background: var(--light-green); border: 1px solid #b2dfd4;
+  font-size: 0.78rem; color: var(--dark-green); line-height: 1.6;
+  font-family: 'Roboto Mono', monospace;
+}
+.risk-note span { font-weight: 700; }
+
+/* ── PASTE AREA ── */
+.paste-area {
+  width: 100%; min-height: 220px; background: #fff;
+  border: 2px dashed var(--border2); border-radius: 12px;
+  color: var(--text); font-family: 'Roboto Mono', monospace;
+  font-size: 0.75rem; line-height: 1.7; padding: 16px;
+  outline: none; resize: vertical; transition: border .18s;
+}
+.paste-area:focus { border-color: var(--accent); border-style: solid; }
+.paste-area::placeholder { color: var(--muted); }
+
+.parse-preview {
+  margin-top: 14px; padding: 12px 16px; border-radius: 10px;
+  background: var(--s2); border: 1px solid var(--border);
+  font-family: 'Roboto Mono', monospace; font-size: 0.72rem;
+  color: var(--muted2); line-height: 1.7;
+}
+.parse-preview.ok { border-color: #b2dfd4; background: var(--light-green); color: var(--dark-green); }
+.parse-preview.err { border-color: #f5c0c0; background: var(--red-light); color: var(--red); }
+
+.run-wrap { text-align: center; margin-top: 28px; }
+.run-big {
+  background: var(--accent); border: none; border-radius: 12px;
+  color: #fff; font-family: 'Roboto', sans-serif; font-weight: 800;
+  font-size: 1rem; padding: 14px 48px; cursor: pointer;
+  transition: background .18s; letter-spacing: 0.01em;
+}
+.run-big:hover { background: var(--dark-green); }
+.run-big:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── RESULTS PAGE ── */
+.results-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 80px; }
+
+.tabs-bar { display: flex; gap: 6px; padding: 14px 36px; border-bottom: 1px solid var(--border); background: var(--s1); flex-wrap: wrap; }
+.tab {
+  padding: 7px 18px; border-radius: 8px; border: 1px solid var(--border2);
+  background: transparent; color: var(--muted2); font-family: 'Roboto', sans-serif;
+  font-weight: 500; font-size: 0.82rem; cursor: pointer; transition: all .15s;
+}
+.tab:hover { background: var(--s2); }
+.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.scenario { display: none; }
+.scenario.active { display: block; }
+
+/* ── KPI ── */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 24px; margin-top: 28px; }
+.kpi { background: var(--s1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; position: relative; overflow: hidden; }
+.kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--kc, var(--accent)); }
+.kpi .klabel { font-family: 'Roboto Mono', monospace; font-size: 0.63rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.kpi .kval { font-family: 'Roboto Mono', monospace; font-size: 1.28rem; font-weight: 500; }
+.kpi .ksub { font-size: 0.71rem; color: var(--muted); margin-top: 4px; }
+
+/* ── ACCOUNT CARDS ── */
+.acc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.acc-card { background: var(--s1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; position: relative; overflow: hidden; }
+.acc-card::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px; background: var(--ac); }
+.acc-card.blown { border-color: #f5c0c0; background: var(--red-light); }
+.acc-card.blown::before { background: var(--red); }
+.acc-card .atitle { font-size: 0.8rem; font-weight: 700; color: var(--muted2); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.acc-card .aval { font-family: 'Roboto Mono', monospace; font-size: 1.15rem; font-weight: 500; }
+.acc-card .asub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+.stopped-tag { display: inline-flex; align-items: center; background: #fce4e4; border: 1px solid #f5c0c0; color: var(--red); border-radius: 4px; padding: 1px 6px; font-size: 0.62rem; font-weight: 700; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── BANNER ── */
+.winner-banner { background: var(--light-green); border: 1px solid #b2dfd4; border-radius: 12px; padding: 22px 26px; margin-bottom: 28px; }
+.winner-banner h2 { font-size: 1.05rem; font-weight: 900; color: var(--dark-green); margin-bottom: 6px; }
+.winner-banner p { font-size: 0.86rem; color: var(--muted2); line-height: 1.75; }
+.winner-banner strong { color: var(--text); }
+
+/* ── COMPARISON TABLE ── */
+.comp-wrap { background: var(--s1); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 28px; }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--s2); padding: 10px 16px; text-align: left; font-family: 'Roboto Mono', monospace; font-size: 0.66rem; color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
+td { padding: 9px 16px; border-top: 1px solid var(--border); font-family: 'Roboto Mono', monospace; font-size: 0.74rem; white-space: nowrap; }
+tr:hover td { background: #f0faf7; }
+
+/* ── PERIODS ── */
+.section-label { font-family: 'Roboto Mono', monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin: 32px 0 14px; }
+.periods-wrap { display: flex; flex-direction: column; gap: 16px; }
+.period-block { background: var(--s1); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.period-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: var(--s2); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
+.period-label { font-weight: 700; font-size: 0.85rem; }
+.period-dates { font-family: 'Roboto Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+.period-total { font-family: 'Roboto Mono', monospace; font-size: 0.75rem; color: var(--dark-green); font-weight: 500; }
+.accounts-row { display: grid; gap: 0; grid-template-columns: repeat(var(--cols, 3), 1fr); }
+.acc-block { padding: 14px 18px; border-right: 1px solid var(--border); }
+.acc-block:last-child { border-right: none; }
+.acc-title { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.78rem; color: var(--muted2); margin-bottom: 10px; }
+.trade-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.trade-pill { font-family: 'Roboto Mono', monospace; font-size: 0.67rem; padding: 3px 8px; border-radius: 4px; display: flex; justify-content: space-between; gap: 8px; }
+.trade-pill.pos { background: var(--light-green); color: var(--dark-green); }
+.trade-pill.neg { background: var(--red-light); color: var(--red); }
+.trade-pill.neu { background: var(--s3); color: var(--muted2); }
+.acc-result { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+.acc-action { font-family: 'Roboto Mono', monospace; font-size: 0.7rem; font-weight: 500; }
+.withdraw { color: var(--dark-green); }
+.carry { color: var(--red); }
+.blown-label { color: var(--red); font-weight: 700; }
+
+.pos { color: var(--dark-green); }
+.neg { color: var(--red); }
+.neu { color: var(--muted2); }
+
+@media(max-width:640px) {
+  .topbar { padding: 10px 16px; }
+  .setup-wrap { margin: 32px auto; }
+  .setup-hero h1 { font-size: 1.6rem; }
+  .accounts-row { grid-template-columns: 1fr 1fr !important; }
+  .results-wrap { padding: 16px 12px 60px; }
+  .tabs-bar { padding: 10px 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">Sistema<span>RDC</span></div>
+  <div class="topbar-actions" id="topbarActions">
+    <!-- populated dynamically -->
+  </div>
+</div>
+
+<!-- SETUP PAGE -->
+<div class="page active" id="pageSetup">
+  <div class="setup-wrap">
+
+    <div class="setup-hero">
+      <h1>Sistema <span>RDC</span></h1>
+      <p>Inserisci i trade dal tuo journal, configura i conti e il rischio.<br>La simulazione calcola prelievi e drawdown per ogni scenario.</p>
+    </div>
+
+    <!-- STEP 1: CONTI -->
+    <div class="setup-card">
+      <h2><span class="step-n">1</span> Configurazione Conti</h2>
+      <div class="fields-row">
+        <div class="field">
+          <label>Valore conto piccolo ($)</label>
+          <input type="number" id="cfgSmall" value="25000" step="5000" min="1000">
+        </div>
+        <div class="field">
+          <label>N° max conti piccoli</label>
+          <input type="number" id="cfgNum" value="4" min="2" max="20">
+        </div>
+        <div class="field">
+          <label>Valore conto singolo ($)</label>
+          <input type="number" id="cfgBig" value="100000" step="5000" min="1000">
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: RISCHIO -->
+    <div class="setup-card">
+      <h2><span class="step-n">2</span> Rischio</h2>
+      <div class="fields-row">
+        <div class="field">
+          <label>Rischio originale trade (%)</label>
+          <input type="number" id="cfgRiskOrig" value="2" step="0.5" min="0.1" max="100">
+        </div>
+        <div class="field">
+          <label>Rischio target simulazione (%)</label>
+          <input type="number" id="cfgRiskTarget" value="1" step="0.5" min="0.1" max="100">
+        </div>
+      </div>
+      <div class="risk-note" id="riskNote"></div>
+    </div>
+
+    <!-- STEP 3: TRADE -->
+    <div class="setup-card">
+      <h2><span class="step-n">3</span> Incolla i Trade dal Journal</h2>
+      <textarea class="paste-area" id="pasteArea" placeholder="Incolla qui il testo grezzo del tuo journal.
+
+Formato supportato (una riga per trade):
+  07/01/2025   +2.00%   08:30   07/01/2025   16:00   EURUSD   📈 BUY   🎯 Take Profit   ...
+  10/01/2025   -2.00%   ...
+
+Il parser estrae automaticamente:
+  • Data (prima colonna: GG/MM/AAAA)
+  • P&L% (seconda colonna: +2.00% o -2.00%)
+  • Pair (sesta colonna: EURUSD, EURNZD, ...)
+  • Esito (ottava colonna: Take Profit, Stop Loss, ...)"></textarea>
+      <div class="parse-preview" id="parsePreview">Incolla i trade per vedere l'anteprima del parsing.</div>
+    </div>
+
+    <div class="run-wrap">
+      <button class="run-big" id="runBtn" onclick="runSimulation()" disabled>▶ Avvia Simulazione</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- RESULTS PAGE -->
+<div class="page" id="pageResults">
+  <div class="tabs-bar" id="tabsBar"></div>
+  <div class="results-wrap" id="resultsWrap"></div>
+</div>
+
+<script>
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function parseDate(s) {
+  const [d,m,y] = s.split('/').map(Number);
+  return new Date(y,m-1,d);
+}
+function fmtDate(d) {
+  return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function fmtPct(v, dec=2) { return (v>=0?'+':'')+v.toFixed(dec)+'%'; }
+function fmtUsd(v) {
+  const abs = Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:0,maximumFractionDigits:0});
+  return (v>=0?'+':'-')+'$'+abs;
+}
+function usdStr(v) {
+  return '$'+Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:0,maximumFractionDigits:0});
+}
+function genColor(i) {
+  return ['#49b19b','#e05555','#2563eb','#d97706','#7c3aed','#0891b2','#be185d','#15803d','#9333ea','#b45309','#0369a1','#dc2626','#065f46','#7e22ce','#92400e','#1d4ed8','#be123c','#166534','#6d28d9','#854d0e'][i%20];
+}
+
+// ── PARSER ────────────────────────────────────────────────────────────────────
+// Matches lines that start with a date dd/mm/yyyy and contain a % value
+function parseJournal(text) {
+  const trades = [];
+  const errors = [];
+  const lines = text.split('\n');
+
+  for (let li = 0; li < lines.length; li++) {
+    const raw = lines[li].trim();
+    if (!raw) continue;
+
+    // Must start with a date-like pattern
+    if (!/^\d{2}\/\d{2}\/\d{4}/.test(raw)) continue;
+
+    // Split on tabs or multiple spaces, strip emoji
+    const clean = raw.replace(/[\u{1F300}-\u{1FFFF}]/gu, '').replace(/[📈📉🎯❌⚖️💰❎⏳]/g, '').trim();
+    const cols = clean.split(/\t+|\s{2,}/).map(s => s.trim()).filter(Boolean);
+
+    if (cols.length < 6) continue;
+
+    // col[0]: date dd/mm/yyyy
+    const dateStr = cols[0];
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) continue;
+
+    // col[1]: P&L like +2.00% or -2.00% or 0.00%
+    const pnlMatch = cols[1].match(/([+-]?\d+(?:[.,]\d+)?)\s*%/);
+    if (!pnlMatch) continue;
+    const pnlRaw = parseFloat(pnlMatch[1].replace(',','.'));
+
+    // col[5]: currency pair (6-char uppercase or similar)
+    // Find the pair: look for a word that looks like a forex pair (6 uppercase letters)
+    let pair = '';
+    for (let c = 2; c < cols.length; c++) {
+      if (/^[A-Z]{6}$/.test(cols[c])) { pair = cols[c]; break; }
+    }
+    if (!pair) {
+      // fallback: col[5] if available
+      pair = cols[5] || 'UNKNOWN';
+    }
+
+    // result: look for known keywords
+    let result = 'Altro';
+    const joined = cols.join(' ').toLowerCase();
+    if (joined.includes('take profit')) result = 'Take Profit';
+    else if (joined.includes('stop profit')) result = 'Stop Profit';
+    else if (joined.includes('stop loss')) result = 'Stop Loss';
+    else if (joined.includes('breakeven') || joined.includes('break even')) result = 'Breakeven';
+    else if (joined.includes('parziale')) result = 'Parziale';
+    else if (joined.includes('n/a')) result = 'N/A';
+
+    trades.push({ dateStr, date: parseDate(dateStr), pnlRaw, pair, result });
+  }
+
+  return { trades, errors };
+}
+
+// ── LIVE PREVIEW ──────────────────────────────────────────────────────────────
+let parsedTrades = [];
+
+document.getElementById('pasteArea').addEventListener('input', updatePreview);
+document.getElementById('cfgRiskOrig').addEventListener('input', updateRiskNote);
+document.getElementById('cfgRiskTarget').addEventListener('input', updateRiskNote);
+
+function updateRiskNote() {
+  const orig = parseFloat(document.getElementById('cfgRiskOrig').value)||2;
+  const target = parseFloat(document.getElementById('cfgRiskTarget').value)||1;
+  const factor = target/orig;
+  const note = document.getElementById('riskNote');
+  if (orig === target) {
+    note.innerHTML = `<span>Nessuna modifica:</span> il P&L viene usato così com'è (rischio ${orig}%).`;
+  } else {
+    note.innerHTML = `<span>Scala ${orig}% → ${target}%:</span> ogni P&L viene moltiplicato per ${factor.toFixed(4)} (÷${(orig/target).toFixed(2)}). Es. +2.00% diventa +${(2*factor).toFixed(2)}%.`;
+  }
+}
+updateRiskNote();
+
+function updatePreview() {
+  const text = document.getElementById('pasteArea').value;
+  const { trades } = parseJournal(text);
+  parsedTrades = trades;
+
+  const preview = document.getElementById('parsePreview');
+  const btn = document.getElementById('runBtn');
+
+  if (!text.trim()) {
+    preview.className = 'parse-preview';
+    preview.textContent = 'Incolla i trade per vedere l\'anteprima del parsing.';
+    btn.disabled = true;
+    return;
+  }
+
+  if (trades.length === 0) {
+    preview.className = 'parse-preview err';
+    preview.textContent = '⚠ Nessun trade riconosciuto. Controlla il formato del testo incollato.';
+    btn.disabled = true;
+    return;
+  }
+
+  const wins = trades.filter(t=>t.pnlRaw>0).length;
+  const losses = trades.filter(t=>t.pnlRaw<0).length;
+  const bevenN = trades.filter(t=>t.pnlRaw===0).length;
+  const first = trades[0].dateStr;
+  const last = trades[trades.length-1].dateStr;
+
+  preview.className = 'parse-preview ok';
+  preview.innerHTML = `✓ <strong>${trades.length} trade</strong> riconosciuti &nbsp;·&nbsp; ${first} → ${last}<br>Win: ${wins} &nbsp;·&nbsp; Loss: ${losses} &nbsp;·&nbsp; Breakeven/Altro: ${bevenN}`;
+  btn.disabled = false;
+}
+
+// ── SIMULATION ────────────────────────────────────────────────────────────────
+function simulate(numAccounts, smallVal, bigVal, trades) {
+  // Scale factor
+  const orig = parseFloat(document.getElementById('cfgRiskOrig').value)||2;
+  const target = parseFloat(document.getElementById('cfgRiskTarget').value)||1;
+  const factor = target / orig;
+
+  const scaledTrades = trades.map(t => ({...t, pnl: t.pnlRaw * factor}));
+
+  // Multi-account
+  let equity = new Array(numAccounts).fill(100);
+  let stopped = new Array(numAccounts).fill(false);
+  let stoppedDate = new Array(numAccounts).fill(null);
+  let totalWithdrawn = new Array(numAccounts).fill(0);
+  let nextAcc = 0;
+  let windowStart = null;
+  const periods = [];
+  let curPeriod = null;
+
+  function closePeriod() {
+    if (!curPeriod) return;
+    curPeriod.withdrawals = {};
+    for (let a=0; a<numAccounts; a++) {
+      const gain = equity[a] - 100;
+      if (!stopped[a] && gain > 0) {
+        const usd = gain/100*smallVal;
+        totalWithdrawn[a] += usd;
+        curPeriod.withdrawals[a] = { pct: gain, usd };
+        equity[a] = 100;
+      } else {
+        curPeriod.withdrawals[a] = { pct: gain, usd: gain/100*smallVal };
+      }
+    }
+    periods.push(curPeriod);
+    curPeriod = null;
+  }
+
+  const assigned = [];
+  for (let i=0; i<scaledTrades.length; i++) {
+    const t = scaledTrades[i];
+    if (windowStart === null) {
+      windowStart = t.date; closePeriod();
+      curPeriod = { start: t.date, end: t.date, tradeRows: [] };
+    } else {
+      const days = (t.date - windowStart)/86400000;
+      if (days > 14) {
+        curPeriod.end = scaledTrades[i-1].date; closePeriod();
+        windowStart = t.date;
+        curPeriod = { start: t.date, end: t.date, tradeRows: [] };
+      } else { curPeriod.end = t.date; }
+    }
+
+    let assignedAcc = -1;
+    for (let att=0; att<numAccounts; att++) {
+      const a = nextAcc % numAccounts; nextAcc++;
+      if (!stopped[a]) { assignedAcc = a; break; }
+    }
+
+    if (assignedAcc === -1) {
+      curPeriod.tradeRows.push({trade:t, account:-1, equityAfter:null, hitLimit:false});
+      assigned.push({...t, account:-1, equityAfter:null, hitLimit:false});
+      continue;
+    }
+
+    const a = assignedAcc;
+    equity[a] += t.pnl;
+    const hitLimit = equity[a] <= 90;
+    if (hitLimit && !stopped[a]) { stopped[a]=true; stoppedDate[a]=t.dateStr; }
+    curPeriod.tradeRows.push({trade:t, account:a, equityAfter:equity[a], hitLimit});
+    assigned.push({...t, account:a, equityAfter:equity[a], hitLimit});
+  }
+  if (curPeriod && curPeriod.tradeRows.length>0) {
+    curPeriod.end = scaledTrades[scaledTrades.length-1].date; closePeriod();
+  }
+
+  // Single account
+  let sEq=100, sStopped=false, sWithdrawn=0, sStoppedDate=null;
+  let sWindow=null; const sPeriods=[]; let sCur=null;
+
+  function sClose() {
+    if (!sCur) return;
+    const gain = sEq - 100;
+    if (!sStopped && gain > 0) {
+      sWithdrawn += gain/100*bigVal;
+      sCur.withdrawal = { pct: gain, usd: gain/100*bigVal };
+      sEq = 100;
+    } else if (sStopped) {
+      sCur.withdrawal = { pct: null, usd: 0, stopped: true };
+    } else {
+      sCur.withdrawal = { pct: gain, usd: gain/100*bigVal };
+    }
+    sPeriods.push(sCur); sCur = null;
+  }
+
+  for (let i=0; i<scaledTrades.length; i++) {
+    const t = scaledTrades[i];
+    if (sWindow===null) {
+      sWindow=t.date; sClose();
+      sCur = { start:t.date, end:t.date, tradeRows:[] };
+    } else {
+      const days=(t.date-sWindow)/86400000;
+      if (days>14) { sClose(); sWindow=t.date; sCur={start:t.date,end:t.date,tradeRows:[]}; }
+      else { sCur.end=t.date; }
+    }
+    const wasAlready = sStopped;
+    if (!sStopped) { sEq+=t.pnl; if (sEq<=90){sStopped=true;sStoppedDate=t.dateStr;} }
+    sCur.tradeRows.push({trade:t, equityAfter:sEq, hitLimit:!wasAlready&&sEq<=90, skipped:wasAlready});
+  }
+  if (sCur) { sCur.end=scaledTrades[scaledTrades.length-1].date; sClose(); }
+
+  return { numAccounts, smallVal, bigVal, periods, assigned,
+    finalEquity:[...equity], totalWithdrawn, stopped, stoppedDate,
+    single:{sEq, sStopped, sWithdrawn, sPeriods, sStoppedDate} };
+}
+
+// ── RENDER SCENARIO ───────────────────────────────────────────────────────────
+function renderScenario(containerId, numAccounts, simResult) {
+  const res = simResult;
+  const container = document.getElementById(containerId);
+  const colors = Array.from({length:numAccounts},(_,i)=>genColor(i));
+
+  const totalW = res.totalWithdrawn.reduce((a,b)=>a+b,0);
+  const blown = res.stopped.filter(Boolean).length;
+  const sW = res.single.sWithdrawn;
+  const diff = totalW - sW;
+
+  let html = '';
+
+  // KPI
+  html += `<div class="kpi-row">`;
+  html += `<div class="kpi" style="--kc:#49b19b"><div class="klabel">Conti Attivi</div><div class="kval">${numAccounts-blown}/${numAccounts}</div><div class="ksub">${blown>0?blown+' fermato/i':'Nessuno fermato'}</div></div>`;
+  html += `<div class="kpi" style="--kc:#49b19b"><div class="klabel">Prelievi Multi</div><div class="kval pos">${usdStr(totalW)}</div><div class="ksub">${numAccounts} × ${usdStr(res.smallVal)}</div></div>`;
+  html += `<div class="kpi" style="--kc:#7c3aed"><div class="klabel">Prelievi Singolo</div><div class="kval" style="color:#7c3aed">${usdStr(sW)}</div><div class="ksub">1 × ${usdStr(res.bigVal)}</div></div>`;
+  html += `</div>`;
+
+  // Account cards
+  html += `<div class="acc-cards">`;
+  for (let a=0;a<numAccounts;a++) {
+    const pnl = res.finalEquity[a]-100;
+    const isBlown = res.stopped[a];
+    const sd = res.stoppedDate[a];
+    html += `<div class="acc-card ${isBlown?'blown':''}" style="--ac:${colors[a]}">
+      <div class="atitle"><span class="dot" style="background:${colors[a]}"></span>Conto ${a+1}${isBlown?` <span class="stopped-tag">FERMATO</span>`:''}</div>
+      <div class="aval ${pnl>=0?'pos':'neg'}">${fmtPct(pnl)}</div>
+      <div class="asub">Prelievi: ${usdStr(res.totalWithdrawn[a])}</div>
+      ${isBlown&&sd?`<div class="asub" style="color:var(--red);margin-top:3px">Stop: ${sd}</div>`:''}
+    </div>`;
+  }
+  html += `</div>`;
+
+  // Banner
+  const stops = res.stoppedDate.map((d,i)=>d?`C${i+1} il ${d}`:null).filter(Boolean);
+  const sStopInfo = res.single.sStopped
+    ? ` Il conto singolo è stato <strong>fermato il ${res.single.sStoppedDate}</strong>.`
+    : ' Il conto singolo non ha toccato il limite -10%.';
+  html += `<div class="winner-banner">
+    <h2>📊 Riepilogo — ${numAccounts} Conti</h2>
+    <p>${numAccounts} conti da ${usdStr(res.smallVal)} → prelievi <strong>${usdStr(totalW)}</strong>.<br>
+    Conto singolo da ${usdStr(res.bigVal)} → prelievi <strong>${usdStr(sW)}</strong>.<br>
+    ${blown>0?`<strong>${blown} conto/i fermato/i</strong>: ${stops.join(', ')}.`:' Nessun conto fermato.'}
+    ${sStopInfo}</p>
+  </div>`;
+
+  // Comparison table
+  const totalCap = numAccounts*res.smallVal;
+  html += `<div class="comp-wrap"><table><thead><tr>
+    <th>Metrica</th><th>${numAccounts} Conti (${usdStr(res.smallVal)} cad.)</th><th>Conto Singolo (${usdStr(res.bigVal)})</th>
+  </tr></thead><tbody>`;
+  [
+    ['Capitale totale', usdStr(totalCap), usdStr(res.bigVal)],
+    ['Prelievi totali', usdStr(totalW), usdStr(sW)],
+    ['ROI sul capitale', fmtPct(totalW/totalCap*100,1), fmtPct(sW/res.bigVal*100,1)],
+    ['Conti fermati', blown+'/'+numAccounts, res.single.sStopped?'SÌ':'NO'],
+  ].forEach(r=>{
+    html+=`<tr><td class="neu">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+
+  // Periods
+  html += `<div class="section-label">Dettaglio Periodi (14 giorni)</div><div class="periods-wrap">`;
+  res.periods.forEach((p,pi)=>{
+    if (!p.tradeRows||p.tradeRows.length===0) return;
+    const byAcc = {};
+    for(let a=0;a<numAccounts;a++) byAcc[a]=[];
+    p.tradeRows.forEach(row=>{ if(row.account>=0) byAcc[row.account].push(row); });
+    const periodW = p.withdrawals ? Object.values(p.withdrawals).filter(w=>w.usd>0).reduce((s,w)=>s+w.usd,0) : 0;
+    const sPeriod = res.single.sPeriods[pi]||null;
+    const colCount = Math.min(numAccounts,6);
+
+    html += `<div class="period-block">
+      <div class="period-header">
+        <div><div class="period-label">Periodo ${pi+1}</div><div class="period-dates">${fmtDate(p.start)} — ${p.end?fmtDate(p.end):'...'}</div></div>
+        ${periodW>0?`<div class="period-total">↑ Prelievi multi: ${usdStr(periodW)}</div>`:''}
+      </div>
+      <div class="accounts-row" style="--cols:${colCount}">`;
+
+    for(let a=0;a<numAccounts;a++){
+      const accTrades=byAcc[a];
+      const wd=p.withdrawals&&p.withdrawals[a]?p.withdrawals[a]:null;
+      const isBlown=res.stopped[a]&&accTrades.some(r=>r.hitLimit);
+      const sd=isBlown?res.stoppedDate[a]:null;
+      html+=`<div class="acc-block"><div class="acc-title"><span class="dot" style="background:${colors[a]}"></span>C${a+1}</div><div class="trade-list">`;
+      if(accTrades.length===0){
+        html+=`<div style="font-family:'Roboto Mono',monospace;font-size:0.65rem;color:var(--muted)">—</div>`;
+      } else {
+        accTrades.forEach(row=>{
+          const cls=row.trade.pnl>0?'pos':row.trade.pnl<0?'neg':'neu';
+          html+=`<div class="trade-pill ${cls}"><span>${row.trade.pair}</span><span>${fmtPct(row.trade.pnl)}</span></div>`;
+        });
+      }
+      html+=`</div>`;
+      if(wd!==null){
+        html+=`<div class="acc-result"><div class="acc-action ${isBlown?'blown-label':wd.pct>0?'withdraw':wd.pct<0?'carry':'neu'}">
+          ${isBlown?`⛔ Fermato${sd?' — '+sd:''}`:wd.pct>0?`↑ ${usdStr(wd.usd)}`:wd.pct<0?`→ ${fmtPct(wd.pct)}`:'= 0'}
+        </div></div>`;
+      }
+      html+=`</div>`;
+    }
+
+    html+=`</div>`;
+
+    // Single row
+    if(sPeriod){
+      const sWd=sPeriod.withdrawal||{};
+      const sBlownInPeriod=sPeriod.tradeRows.some(r=>r.hitLimit);
+      const sBlownDate=sBlownInPeriod?(sPeriod.tradeRows.find(r=>r.hitLimit)||{trade:{dateStr:''}}).trade.dateStr:null;
+      const isStopped=sWd.stopped||sBlownInPeriod;
+      html+=`<div style="border-top:2px solid var(--border2);background:var(--s2);padding:10px 18px;display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.75rem;color:#7c3aed;white-space:nowrap;padding-top:2px;min-width:90px">
+          <span style="width:7px;height:7px;border-radius:50%;background:#7c3aed;flex-shrink:0;display:inline-block"></span>Singolo
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1">`;
+      sPeriod.tradeRows.forEach(row=>{
+        if(row.skipped){
+          html+=`<div class="trade-pill neu" style="opacity:0.35;text-decoration:line-through"><span>${row.trade.pair}</span><span>${fmtPct(row.trade.pnl)}</span></div>`;
+        } else {
+          const cls=row.trade.pnl>0?'pos':row.trade.pnl<0?'neg':'neu';
+          html+=`<div class="trade-pill ${cls}"><span>${row.trade.pair}</span><span>${fmtPct(row.trade.pnl)}</span></div>`;
+        }
+      });
+      html+=`</div><div style="font-family:'Roboto Mono',monospace;font-size:0.7rem;font-weight:500;white-space:nowrap;padding-top:2px">
+        ${sBlownInPeriod?`<span style="color:var(--red)">⛔ Fermato${sBlownDate?' — '+sBlownDate:''}</span>`
+          :isStopped?`<span style="color:var(--red)">⛔ Già fermato</span>`
+          :sWd.pct>0?`<span class="withdraw">↑ ${usdStr(sWd.usd)}</span>`
+          :sWd.pct<0?`<span class="carry">→ ${fmtPct(sWd.pct)}</span>`
+          :`<span class="neu">= 0</span>`}
+      </div></div>`;
+    }
+
+    html+=`</div>`;
+  });
+  html+=`</div>`;
+
+  container.innerHTML = html;
+}
+
+// ── RUN ───────────────────────────────────────────────────────────────────────
+let simResults = {};
+
+function runSimulation() {
+  if (parsedTrades.length === 0) return;
+
+  const smallVal = parseFloat(document.getElementById('cfgSmall').value)||25000;
+  const bigVal   = parseFloat(document.getElementById('cfgBig').value)||100000;
+  const maxN     = parseInt(document.getElementById('cfgNum').value)||4;
+
+  // Pre-compute all scenarios
+  simResults = {};
+  for (let n=2; n<=maxN; n++) {
+    simResults[n] = simulate(n, smallVal, bigVal, parsedTrades);
+  }
+
+  // Build tabs & scenario containers
+  const tabsBar    = document.getElementById('tabsBar');
+  const resultsWrap = document.getElementById('resultsWrap');
+  tabsBar.innerHTML = '';
+  resultsWrap.innerHTML = '';
+
+  for (let n=2; n<=maxN; n++) {
+    const id = `sc_${n}`;
+    const div = document.createElement('div');
+    div.id = id; div.className = 'scenario';
+    resultsWrap.appendChild(div);
+
+    const btn = document.createElement('button');
+    btn.className = 'tab';
+    btn.textContent = `${n} Conti`;
+    btn.onclick = (()=>{
+      const _n=n, _id=id, _btn=btn;
+      return ()=>{
+        document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.scenario').forEach(s=>s.style.display='none');
+        _btn.classList.add('active');
+        document.getElementById(_id).style.display='block';
+        if(!document.getElementById(_id).dataset.rendered){
+          renderScenario(_id, _n, simResults[_n]);
+          document.getElementById(_id).dataset.rendered='1';
+        }
+      };
+    })();
+    tabsBar.appendChild(btn);
+  }
+
+  // Activate last tab
+  const allTabs = tabsBar.querySelectorAll('.tab');
+  if (allTabs.length > 0) allTabs[allTabs.length-1].click();
+  // Pre-render first tab too
+  const first = document.getElementById('sc_2');
+  if (first && !first.dataset.rendered) {
+    renderScenario('sc_2', 2, simResults[2]);
+    first.dataset.rendered='1';
+  }
+
+  // Switch page
+  showPage('pageResults');
+  document.getElementById('topbarActions').innerHTML = `
+    <button class="pill-btn" onclick="showPage('pageSetup')">← Modifica</button>
+    <button class="pill-btn primary" onclick="runSimulation()">▶ Ricalcola</button>
+  `;
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id==='pageSetup') {
+    document.getElementById('topbarActions').innerHTML='';
+  }
+  window.scrollTo(0,0);
+}
+
+</script>
+</body>
+</html>
