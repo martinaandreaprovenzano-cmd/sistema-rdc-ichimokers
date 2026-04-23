@@ -24,6 +24,73 @@
   --red-light: #fdf0f0;
   --purple: #7c3aed;
 }
+
+/* ── SESSIONS PANEL ── */
+.sessions-bar {
+  background: var(--s1); border-bottom: 1px solid var(--border);
+  padding: 12px 40px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.sessions-label { font-family: 'Roboto Mono', monospace; font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.session-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; border: 1px solid var(--border2); border-radius: 8px;
+  padding: 5px 12px; font-family: 'Roboto Mono', monospace; font-size: 0.75rem;
+  cursor: pointer; transition: all .15s; color: var(--muted2);
+}
+.session-chip:hover { border-color: var(--accent); color: var(--accent); }
+.session-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.session-chip .del { opacity: 0.5; font-size: 0.65rem; margin-left: 4px; cursor: pointer; }
+.session-chip .del:hover { opacity: 1; color: var(--red); }
+.save-session-btn {
+  background: transparent; border: 1px dashed var(--border2); border-radius: 8px;
+  padding: 5px 14px; font-family: 'Roboto Mono', monospace; font-size: 0.75rem;
+  color: var(--muted); cursor: pointer; transition: all .15s;
+}
+.save-session-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── COMPARISON TABLE ── */
+.comparison-section {
+  max-width: 1400px; margin: 32px auto 0; padding: 0 32px;
+}
+.comparison-card {
+  background: var(--s1); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 32px;
+}
+.comparison-header {
+  padding: 18px 24px; background: var(--s2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.comparison-header h2 { font-size: 1rem; font-weight: 700; }
+.comparison-header .meta { font-family: 'Roboto Mono', monospace; font-size: 0.75rem; color: var(--muted); }
+.best-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--light-green); border: 1px solid #b2dfd4; color: var(--dark-green);
+  border-radius: 6px; padding: 2px 8px; font-size: 0.7rem; font-weight: 700;
+}
+.pdf-btn {
+  background: var(--accent); border: none; border-radius: 8px; color: #fff;
+  font-family: 'Roboto', sans-serif; font-weight: 700; font-size: 0.82rem;
+  padding: 8px 18px; cursor: pointer; transition: background .15s; white-space: nowrap;
+}
+.pdf-btn:hover { background: var(--dark-green); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-box {
+  background: #fff; border-radius: 14px; padding: 32px; max-width: 420px; width: 90%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+.modal-box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; }
+.modal-box input {
+  width: 100%; border: 1px solid var(--border2); border-radius: 9px; padding: 10px 14px;
+  font-family: 'Roboto Mono', monospace; font-size: 0.95rem; outline: none; margin-bottom: 16px;
+  transition: border .2s;
+}
+.modal-box input:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body { background: var(--bg); color: var(--text); font-family: 'Roboto', sans-serif; min-height: 100vh; }
@@ -294,6 +361,14 @@ Il parser estrae automaticamente:
 
 <!-- RESULTS PAGE -->
 <div class="page" id="pageResults">
+  <!-- Sessions bar -->
+  <div class="sessions-bar" id="sessionsBar">
+    <span class="sessions-label">Sessioni salvate:</span>
+    <span id="sessionChips" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+    <button class="save-session-btn" onclick="openSaveModal()">+ Salva questa simulazione</button>
+  </div>
+  <!-- Comparison section -->
+  <div class="comparison-section" id="comparisonSection"></div>
   <div class="tabs-bar" style="justify-content:space-between;align-items:center">
     <div class="logo" style="flex-shrink:0">
       <img src="data:image/png;base64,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" alt="Ichimokers" style="height:36px;width:36px;object-fit:contain">
@@ -690,6 +765,130 @@ function renderScenario(containerId, numAccounts, simResult) {
   container.innerHTML = html;
 }
 
+// ── SESSIONS ─────────────────────────────────────────────────────────────────
+// ── LOCALSTORAGE ──────────────────────────────────────────────────────────────
+const LS_KEY = 'rdc_sessions_v1';
+
+function persistSessions() {
+  try {
+    // Store sessions but skip the heavy 'results' object — re-simulate on load
+    const toStore = sessions.map(s => ({
+      name: s.name, period: s.period, savedAt: s.savedAt,
+      smallVal: s.smallVal, bigVal: s.bigVal, maxN: s.maxN,
+      trades: s.trades.map(t => ({ dateStr: t.dateStr, pnlRaw: t.pnlRaw, pair: t.pair, result: t.result })),
+      riskOrig: s.riskOrig||2, riskTarget: s.riskTarget||1
+    }));
+    localStorage.setItem(LS_KEY, JSON.stringify(toStore));
+  } catch(e) { console.warn('localStorage save failed', e); }
+}
+
+function loadPersistedSessions() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const stored = JSON.parse(raw);
+    stored.forEach(s => {
+      // Re-parse dates
+      const trades = s.trades.map(t => ({
+        ...t, date: parseDate(t.dateStr)
+      }));
+      // Re-simulate all scenarios
+      const results = {};
+      // Temporarily override risk inputs for simulation
+      const origInput = document.getElementById('cfgRiskOrig');
+      const targetInput = document.getElementById('cfgRiskTarget');
+      const prevOrig = origInput.value, prevTarget = targetInput.value;
+      origInput.value = s.riskOrig||2;
+      targetInput.value = s.riskTarget||1;
+      for (let n=2; n<=s.maxN; n++) {
+        results[n] = simulate(n, s.smallVal, s.bigVal, trades);
+      }
+      origInput.value = prevOrig;
+      targetInput.value = prevTarget;
+      sessions.push({ ...s, trades, results });
+    });
+    if (sessions.length > 0) renderSessionChips();
+  } catch(e) { console.warn('localStorage load failed', e); }
+}
+
+let sessions = [];
+let activeSession = null;
+
+function openSaveModal() {
+  const existing = document.getElementById('saveModal');
+  if (existing) existing.remove();
+  const modal = document.createElement('div');
+  modal.id = 'saveModal';
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `
+    <div class="modal-box">
+      <h3>💾 Salva simulazione</h3>
+      <input type="text" id="sessionNameInput" placeholder="Es. 2025 completo, Q1 2024..." maxlength="40">
+      <div class="modal-actions">
+        <button class="pill-btn" onclick="document.getElementById('saveModal').remove()">Annulla</button>
+        <button class="pill-btn primary" onclick="saveSession()">Salva</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  setTimeout(()=>document.getElementById('sessionNameInput').focus(), 50);
+}
+
+function saveSession() {
+  const name = (document.getElementById('sessionNameInput').value||'').trim();
+  if (!name) return;
+  const trades = parsedTrades;
+  const period = trades.length
+    ? trades[0].dateStr + ' → ' + trades[trades.length-1].dateStr : '—';
+  const smallVal  = parseFloat(document.getElementById('cfgSmall').value)||25000;
+  const bigVal    = parseFloat(document.getElementById('cfgBig').value)||100000;
+  const maxN      = parseInt(document.getElementById('cfgNum').value)||4;
+  const riskOrig  = parseFloat(document.getElementById('cfgRiskOrig').value)||2;
+  const riskTarget= parseFloat(document.getElementById('cfgRiskTarget').value)||1;
+  const session = { name, period, trades, smallVal, bigVal, maxN, riskOrig, riskTarget,
+    results: {...simResults}, savedAt: new Date().toLocaleDateString('it-IT') };
+  sessions.push(session);
+  persistSessions();
+  document.getElementById('saveModal').remove();
+  renderSessionChips();
+  loadSession(sessions.length-1);
+}
+
+function renderSessionChips() {
+  const wrap = document.getElementById('sessionChips');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  sessions.forEach((s,i) => {
+    const chip = document.createElement('span');
+    chip.className = 'session-chip' + (activeSession===i?' active':'');
+    chip.innerHTML = `${s.name} <span style="font-family:'Roboto Mono',monospace;font-size:0.68rem;opacity:0.6;margin-left:4px">${s.period}</span> <span class="del" onclick="deleteSession(event,${i})">✕</span>`;
+    chip.onclick = (e) => { if (!e.target.classList.contains('del')) loadSession(i); };
+    wrap.appendChild(chip);
+  });
+}
+
+function deleteSession(e, i) {
+  e.stopPropagation();
+  if (!confirm(`Eliminare la sessione "${sessions[i].name}"?`)) return;
+  sessions.splice(i,1);
+  persistSessions();
+  if (activeSession >= sessions.length) activeSession = sessions.length-1;
+  renderSessionChips();
+  if (sessions.length > 0) loadSession(activeSession<0?0:activeSession);
+}
+
+function loadSession(i) {
+  activeSession = i;
+  const s = sessions[i];
+  simResults = s.results;
+  renderComparisonTable(s);
+  renderSessionChips();
+  buildResultTabs(s.maxN, s.smallVal, s.bigVal);
+  showPage('pageResults');
+  document.getElementById('topbarActions').innerHTML = `
+    <button class="pill-btn" onclick="showPage('pageSetup')">← Modifica</button>
+  `;
+}
+
 // ── RUN ───────────────────────────────────────────────────────────────────────
 let simResults = {};
 
@@ -699,6 +898,8 @@ function runSimulation() {
   const smallVal = parseFloat(document.getElementById('cfgSmall').value)||25000;
   const bigVal   = parseFloat(document.getElementById('cfgBig').value)||100000;
   const maxN     = parseInt(document.getElementById('cfgNum').value)||4;
+  const orig     = parseFloat(document.getElementById('cfgRiskOrig').value)||2;
+  const target   = parseFloat(document.getElementById('cfgRiskTarget').value)||1;
 
   // Pre-compute all scenarios
   simResults = {};
@@ -706,7 +907,24 @@ function runSimulation() {
     simResults[n] = simulate(n, smallVal, bigVal, parsedTrades);
   }
 
-  // Build tabs & scenario containers
+  const period = parsedTrades.length
+    ? parsedTrades[0].dateStr + ' → ' + parsedTrades[parsedTrades.length-1].dateStr : '—';
+
+  // Render comparison table
+  renderComparisonTable({ name: null, period, smallVal, bigVal, maxN, results: simResults,
+    savedAt: new Date().toLocaleDateString('it-IT'), riskOrig: orig, riskTarget: target });
+
+  // Build tabs
+  buildResultTabs(maxN, smallVal, bigVal);
+
+  // Switch page
+  showPage('pageResults');
+  document.getElementById('topbarActions').innerHTML = `
+    <button class="pill-btn" onclick="showPage('pageSetup')">← Modifica</button>
+  `;
+}
+
+function buildResultTabs(maxN, smallVal, bigVal) {
   const tabsBar    = document.getElementById('tabsBar');
   const resultsWrap = document.getElementById('resultsWrap');
   tabsBar.innerHTML = '';
@@ -737,22 +955,204 @@ function runSimulation() {
     tabsBar.appendChild(btn);
   }
 
-  // Activate last tab
   const allTabs = tabsBar.querySelectorAll('.tab');
   if (allTabs.length > 0) allTabs[allTabs.length-1].click();
-  // Pre-render first tab too
   const first = document.getElementById('sc_2');
   if (first && !first.dataset.rendered) {
     renderScenario('sc_2', 2, simResults[2]);
     first.dataset.rendered='1';
   }
+}
 
-  // Switch page
-  showPage('pageResults');
-  document.getElementById('topbarActions').innerHTML = `
-    <button class="pill-btn" onclick="showPage('pageSetup')">← Modifica</button>
-    <button class="pill-btn primary" onclick="runSimulation()">▶ Ricalcola</button>
+// ── COMPARISON TABLE ──────────────────────────────────────────────────────────
+function renderComparisonTable(sessionData) {
+  const wrap = document.getElementById('comparisonSection');
+  const res = sessionData.results;
+  const maxN = sessionData.maxN;
+  const smallVal = sessionData.smallVal;
+  const bigVal = sessionData.bigVal;
+
+  // Build rows for each scenario
+  const rows = [];
+  for (let n=2; n<=maxN; n++) {
+    const r = res[n];
+    if (!r) continue;
+    const totalW = r.totalWithdrawn.reduce((a,b)=>a+b,0);
+    const blown = r.stopped.filter(Boolean).length;
+    // Max drawdown across all accounts
+    const maxDD = Math.min(...r.finalEquity.map(e=>e-100));
+    // Also check all intermediate trade drawdowns
+    let worstDD = maxDD;
+    r.assigned.forEach(t => {
+      if (t.equityAfter !== null) worstDD = Math.min(worstDD, t.equityAfter-100);
+    });
+    const sW = r.single.sWithdrawn;
+    const sBlown = r.single.sStopped;
+    // Score: higher withdrawals = good, blown = bad (-20pts each), maxDD > -8 = penalty
+    const score = totalW/smallVal*10 - blown*25 + (worstDD > -8 ? 5 : worstDD > -9 ? 0 : -10);
+    rows.push({ n, totalW, blown, worstDD, sW, sBlown, score });
+  }
+
+  // Find best score
+  const bestScore = Math.max(...rows.map(r=>r.score));
+  const bestN = rows.find(r=>r.score===bestScore)?.n;
+
+  let html = `<div class="comparison-card">
+    <div class="comparison-header">
+      <div>
+        <h2>📊 Confronto Scenari${sessionData.name ? ' — '+sessionData.name : ''}</h2>
+        <div class="meta">
+          Periodo: <strong>${sessionData.period}</strong>
+          &nbsp;·&nbsp; Conti: $${(smallVal).toLocaleString('it-IT')} × N vs $${(bigVal).toLocaleString('it-IT')} singolo
+          &nbsp;·&nbsp; ${sessionData.savedAt||''}
+        </div>
+      </div>
+      <button class="pdf-btn" onclick="downloadPDF()">↓ Scarica PDF</button>
+    </div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr>
+        <th>Scenario</th>
+        <th>Prelievi Multi</th>
+        <th>Prelievi Singolo</th>
+        <th>Conti Persi</th>
+        <th>Worst Drawdown</th>
+        <th>Conto Singolo Perso</th>
+        <th>Consiglio</th>
+      </tr></thead>
+      <tbody>`;
+
+  // Single account row first
+  const sRow = rows[0];
+  html += `<tr style="background:var(--s2)">
+    <td style="font-weight:700;color:var(--purple)">Conto Singolo</td>
+    <td style="color:var(--muted)">—</td>
+    <td class="pos" style="font-family:'Roboto Mono',monospace"><strong>$${(sRow.sW).toLocaleString('it-IT',{maximumFractionDigits:0})}</strong></td>
+    <td>—</td>
+    <td>—</td>
+    <td>${sRow.sBlown?'<span style="color:var(--red);font-weight:700">⛔ SÌ</span>':'<span style="color:var(--dark-green)">✓ NO</span>'}</td>
+    <td style="color:var(--muted);font-size:0.75rem">riferimento</td>
+  </tr>`;
+
+  rows.forEach(row => {
+    const isBest = row.n === bestN;
+    const rowBg = isBest ? 'background:var(--light-green)' : '';
+    html += `<tr style="${rowBg}">
+      <td style="font-weight:700">${row.n} Conti ${isBest ? '<span class="best-badge">⭐ Consigliato</span>' : ''}</td>
+      <td class="pos" style="font-family:'Roboto Mono',monospace"><strong>$${(row.totalW).toLocaleString('it-IT',{maximumFractionDigits:0})}</strong></td>
+      <td style="font-family:'Roboto Mono',monospace;color:var(--muted)">$${(row.sW).toLocaleString('it-IT',{maximumFractionDigits:0})}</td>
+      <td style="color:${row.blown>0?'var(--red)':'var(--dark-green)'};font-weight:${row.blown>0?'700':'400'}">${row.blown}/${row.n}</td>
+      <td style="font-family:'Roboto Mono',monospace;color:${row.worstDD < -8?'var(--red)':row.worstDD < -5?'#d97706':'var(--muted2)'}">${(row.worstDD>=0?'+':'')}${row.worstDD.toFixed(1)}%</td>
+      <td>${row.sBlown?'<span style="color:var(--red);font-weight:700">⛔ SÌ</span>':'<span style="color:var(--dark-green)">✓ NO</span>'}</td>
+      <td style="font-family:'Roboto Mono',monospace;font-size:0.75rem;color:var(--muted2)">
+        ${row.blown===0 && row.worstDD > -8
+          ? '✓ Nessun conto perso, drawdown contenuto'
+          : row.blown===0
+            ? '⚠ Nessun conto perso ma drawdown alto'
+            : `${row.blown} conto/i perso/i`}
+      </td>
+    </tr>`;
+  });
+
+  html += `</tbody></table></div></div>`;
+  wrap.innerHTML = html;
+
+  // Store for PDF
+  wrap._sessionData = sessionData;
+  wrap._rows = rows;
+  wrap._bestN = bestN;
+}
+
+// ── PDF DOWNLOAD ──────────────────────────────────────────────────────────────
+function downloadPDF() {
+  const wrap = document.getElementById('comparisonSection');
+  const sessionData = wrap._sessionData;
+  const rows = wrap._rows;
+  const bestN = wrap._bestN;
+  if (!rows) return;
+
+  const { name, period, smallVal, bigVal, savedAt } = sessionData;
+  const now = new Date().toLocaleDateString('it-IT', {day:'2-digit',month:'2-digit',year:'numeric'});
+
+  // Build print window
+  const win = window.open('','_blank');
+  const css = `
+    body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #111; max-width: 900px; margin: 40px auto; padding: 0 32px; font-size: 13px; }
+    h1 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+    .subtitle { color: #666; font-size: 12px; margin-bottom: 32px; font-family: monospace; }
+    .meta-box { background: #f7f9f8; border: 1px solid #d8e5e1; border-radius: 10px; padding: 16px 20px; margin-bottom: 28px; }
+    .meta-box .row { display: flex; gap: 32px; flex-wrap: wrap; }
+    .meta-box .item { }
+    .meta-box .label { font-size: 10px; color: #7a9990; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; font-family: monospace; }
+    .meta-box .value { font-size: 13px; font-weight: 700; font-family: monospace; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th { background: #eef3f1; padding: 10px 14px; text-align: left; font-size: 10px; color: #7a9990; text-transform: uppercase; letter-spacing: 0.06em; font-family: monospace; border-bottom: 2px solid #d8e5e1; }
+    td { padding: 10px 14px; border-bottom: 1px solid #e4edea; font-size: 12px; font-family: monospace; }
+    tr.best { background: #e8f6f2; }
+    .green { color: #2d7a66; font-weight: 700; }
+    .red { color: #e05555; font-weight: 700; }
+    .muted { color: #7a9990; }
+    .badge { display: inline-block; background: #e8f6f2; border: 1px solid #b2dfd4; color: #2d7a66; border-radius: 4px; padding: 1px 6px; font-size: 9px; font-weight: 700; }
+    .footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #d8e5e1; font-size: 10px; color: #7a9990; font-family: monospace; display: flex; justify-content: space-between; }
   `;
+
+  let body = `
+    <h1>Sistema RDC — Ichimokers</h1>
+    <div class="subtitle">Report Comparativo Simulazione${name ? ' — '+name : ''}</div>
+    <div class="meta-box">
+      <div class="row">
+        <div class="item"><div class="label">Periodo</div><div class="value">${period}</div></div>
+        <div class="item"><div class="label">Conto piccolo</div><div class="value">$${(smallVal).toLocaleString('it-IT')}</div></div>
+        <div class="item"><div class="label">Conto singolo</div><div class="value">$${(bigVal).toLocaleString('it-IT')}</div></div>
+        <div class="item"><div class="label">Generato il</div><div class="value">${now}</div></div>
+        ${name ? `<div class="item"><div class="label">Nome sessione</div><div class="value">${name}</div></div>` : ''}
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Scenario</th>
+        <th>Prelievi Multi</th>
+        <th>Prelievi Singolo</th>
+        <th>Conti Persi</th>
+        <th>Worst Drawdown</th>
+        <th>Singolo Perso</th>
+        <th>Valutazione</th>
+      </tr></thead>
+      <tbody>`;
+
+  // Single account reference row
+  const sRef = rows[0];
+  body += `<tr>
+    <td><strong>Conto Singolo</strong></td>
+    <td class="muted">—</td>
+    <td class="green">$${(sRef.sW).toLocaleString('it-IT',{maximumFractionDigits:0})}</td>
+    <td class="muted">—</td>
+    <td class="muted">—</td>
+    <td>${sRef.sBlown?'<span class="red">SÌ</span>':'<span class="green">NO</span>'}</td>
+    <td class="muted">riferimento</td>
+  </tr>`;
+
+  rows.forEach(row => {
+    const isBest = row.n === bestN;
+    body += `<tr ${isBest?'class="best"':''}>
+      <td><strong>${row.n} Conti</strong>${isBest?' <span class="badge">⭐ Consigliato</span>':''}</td>
+      <td class="green">$${(row.totalW).toLocaleString('it-IT',{maximumFractionDigits:0})}</td>
+      <td class="muted">$${(sRef.sW).toLocaleString('it-IT',{maximumFractionDigits:0})}</td>
+      <td ${row.blown>0?'class="red"':'class="green"'}>${row.blown}/${row.n}</td>
+      <td style="color:${row.worstDD < -8?'#e05555':row.worstDD < -5?'#d97706':'#4a6b62'}">${(row.worstDD>=0?'+':'')}${row.worstDD.toFixed(1)}%</td>
+      <td>${row.sBlown?'<span class="red">SÌ</span>':'<span class="green">NO</span>'}</td>
+      <td>${row.blown===0&&row.worstDD>-8?'✓ Ottimo':row.blown===0?'⚠ DD alto':row.blown+' conto/i perso/i'}</td>
+    </tr>`;
+  });
+
+  body += `</tbody></table>
+    <div class="footer">
+      <span>Sistema RDC — Ichimokers</span>
+      <span>Generato il ${now}</span>
+    </div>`;
+
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>RDC Report${name?' — '+name:''}</title><style>${css}</style></head><body>${body}</body></html>`);
+  win.document.close();
+  setTimeout(()=>{ win.print(); }, 400);
 }
 
 function showPage(id) {
@@ -763,6 +1163,17 @@ function showPage(id) {
   }
   window.scrollTo(0,0);
 }
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+// Load persisted sessions on startup
+document.addEventListener('DOMContentLoaded', () => {
+  loadPersistedSessions();
+  // If sessions exist, show sessions bar even on setup page
+  if (sessions.length > 0) {
+    const bar = document.getElementById('sessionsBar');
+    if (bar) bar.style.display = 'flex';
+  }
+});
 
 </script>
 </body>
